@@ -1,0 +1,195 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna Akbar Design beserta saldo kredit dan masa aktif akun.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID pengguna.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nama tampilan pengguna.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email terverifikasi pengguna.",
+          "minLength": 3,
+          "maxLength": 150
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL foto profil pengguna.",
+          "maxLength": 500
+        },
+        "credits": {
+          "type": "integer",
+          "description": "Jumlah kredit aktif yang dimiliki pengguna."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "Peran pengguna dalam studio."
+        },
+        "activeUntil": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu berakhirnya masa aktif studio pengguna."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan akun di Firestore."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir."
+        }
+      },
+      "required": ["uid", "displayName", "email", "credits", "role", "activeUntil", "createdAt", "updatedAt"]
+    },
+    "PromptHistory": {
+      "title": "PromptHistory",
+      "description": "Riwayat prompt desain banner yang dirumuskan oleh Gemini AI untuk pengguna.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pemilik prompt.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Judul utama banner.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Sub-judul banner.",
+          "maxLength": 200
+        },
+        "orientation": {
+          "type": "string",
+          "description": "Orientasi banner.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "theme": {
+          "type": "string",
+          "description": "Tema desain yang dipilih.",
+          "maxLength": 80
+        },
+        "creditsUsed": {
+          "type": "integer",
+          "description": "Total kredit yang digunakan (1 sampai 6)."
+        },
+        "usedAudio": {
+          "type": "boolean",
+          "description": "Apakah menggunakan fitur instruksi audio."
+        },
+        "usedImageExtract": {
+          "type": "boolean",
+          "description": "Apakah menggunakan fitur Data via Image."
+        },
+        "promptIndonesia": {
+          "type": "string",
+          "description": "Struktur prompt lengkap berbahasa Indonesia.",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "promptEnglish": {
+          "type": "string",
+          "description": "Prompt siap pakai berbahasa Inggris untuk generator gambar.",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "layoutNotes": {
+          "type": "string",
+          "description": "Panduan hirarki tipografi, warna, dan komposisi.",
+          "maxLength": 6000
+        },
+        "extractedSummary": {
+          "type": "string",
+          "description": "Ringkasan data yang diekstrak dari audio/gambar.",
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan prompt."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "orientation",
+        "creditsUsed",
+        "usedAudio",
+        "usedImageExtract",
+        "promptIndonesia",
+        "promptEnglish",
+        "createdAt"
+      ]
+    },
+    "CreditTransaction": {
+      "title": "CreditTransaction",
+      "description": "Catatan transaksi perubahan kredit (pemakaian prompt atau top-up admin).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pengguna terkait.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "delta": {
+          "type": "integer",
+          "description": "Perubahan kredit (negatif untuk pemakaian, positif untuk top-up)."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Alasan perubahan kredit.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "balanceAfter": {
+          "type": "integer",
+          "description": "Saldo kredit setelah transaksi."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu transaksi."
+        }
+      },
+      "required": ["userId", "delta", "reason", "balanceAfter", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna pribadi termasuk saldo kredit dan masa aktif."
+    },
+    "/prompts/{promptId}": {
+      "schema": { "$ref": "#/entities/PromptHistory" },
+      "description": "Koleksi riwayat prompt desain banner milik pengguna."
+    },
+    "/creditTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/CreditTransaction" },
+      "description": "Riwayat penggunaan dan penambahan kredit pengguna."
+    }
+  }
+}

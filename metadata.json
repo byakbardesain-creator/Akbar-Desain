@@ -1,0 +1,10 @@
+{
+  "name": "Akbar Design — Prompt Studio Banner",
+  "description": "Studio perumus prompt desain banner profesional berbahasa Indonesia dengan form 7 bagian, sistem kredit pengguna, dan Gemini AI.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
